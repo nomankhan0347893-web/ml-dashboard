@@ -45,14 +45,27 @@ with left:
         st.caption("96,453 hourly records, 2006 to 2016")
         st.page_link("pages/1_TempPredict.py", label="Open TempPredict")
 
+    with st.container(border=True):
+        st.markdown("### HR Analytics: Employee Attrition Prediction")
+        st.write(
+            "Binary classification on 1,470 employee records. Attrition is 16 "
+            "percent of the data, so the page leads with recall and PR-AUC "
+            "rather than the accuracy figure that makes any model look good."
+        )
+        st.caption("1,470 employees, 32 features after cleaning")
+        st.page_link("pages/3_HR_Attrition.py", label="Open HR Analytics")
+
 with right:
     with st.container(border=True):
-        st.markdown("### More pages in progress")
+        st.markdown("### TBM Penetration Rate Prediction")
         st.write(
-            "TBM Penetration Rate Prediction and HR Analytics: Employee Attrition "
-            "Prediction are being added next. The navigation sidebar updates "
-            "automatically as each page is added."
+            "Classifying tunnel boring machine penetration rate from operational "
+            "telemetry. Covers the leakage from feeding row counters to a "
+            "classifier, and why the resulting class labels are relative rather "
+            "than absolute."
         )
+        st.caption("1,472 excavation strokes, 13 measurements")
+        st.page_link("pages/2_TBM_Penetration.py", label="Open TBM Prediction")
 
 st.divider()
 
@@ -70,6 +83,14 @@ st.write(
     "the app stays small and the data has a single source of truth."
 )
 
+st.write(
+    "Each page also documents what it changed from the original notebook. The "
+    "notebooks were coursework, written to be finished rather than to be "
+    "defensible, and several of them contain real errors: a loop that would "
+    "crash, a conclusion that contradicts its own output, features that leak the "
+    "target. Those are described on the relevant page rather than quietly fixed."
+)
+
 with st.expander("Running locally"):
     st.code(
         "pip install -r requirements.txt\nstreamlit run app.py",
@@ -85,6 +106,4 @@ with st.expander("Deploying to Streamlit Community Cloud"):
         "No secrets or API keys are required."
     )
 
-st.caption(
-    "Source: https://github.com/nomankhan0347893-web/ml-dashboard"
-)
+st.caption("Source: https://github.com/nomankhan0347893-web/ml-dashboard")
