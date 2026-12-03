@@ -11,6 +11,7 @@ that is used and no network call happens.
 import io
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import pandas as pd
@@ -24,10 +25,21 @@ REPO_RAW_BASE = (
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def _encode(filename):
+    """Percent-encode a repository path for use in a URL.
+
+    Dataset filenames in this project contain spaces, parentheses and dots,
+    for example "TBM data Exam (1).csv". urllib refuses to send those raw, so
+    each path segment is quoted. The forward slash separator is preserved so
+    nested paths still resolve.
+    """
+    return urllib.parse.quote(filename, safe="/")
+
+
 @st.cache_data(show_spinner=False, ttl=60 * 60 * 24)
 def _download(filename):
     """Fetch a file from the source repository and return its bytes."""
-    url = f"{REPO_RAW_BASE}/{filename}"
+    url = f"{REPO_RAW_BASE}/{_encode(filename)}"
     request = urllib.request.Request(url, headers={"User-Agent": "ml-dashboard"})
     with urllib.request.urlopen(request, timeout=120) as response:
         return response.read()
@@ -48,7 +60,10 @@ def load_csv(filename, **read_kwargs):
 
     try:
         raw = _download(filename)
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError):
+    except Exception:
+        # Covers URLError, HTTPError, TimeoutError, and InvalidURL. The last is
+        # a ValueError subclass raised by http.client for malformed paths, so a
+        # narrower clause would let it escape and crash the page.
         return None, None
 
     return pd.read_csv(io.BytesIO(raw), **read_kwargs), f"remote `{filename}`"
